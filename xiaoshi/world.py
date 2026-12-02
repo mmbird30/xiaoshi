@@ -170,7 +170,8 @@ class World:
             def score(x, y):
                 occ = tiles[(x, y)]
                 return (self.food[y][x] + 0.5 * sum(self.op(p, o.clan) for o in occ if o is not p)) / (1 + len(occ))
-            if p.food < 2:  # 吃得饱的人不挪窝；饿了就望向四格以内最好的地方，朝那边走一步
+            # 吃得饱、处得来的人不挪窝；饿了，或身边仇人比亲人多，就望向四格以内最好的地方，朝那边走一步
+            if p.food < 2 or sum(self.op(p, o.clan) for o in mates if o.id in self.people) < -1:
                 here = score(p.x, p.y)
                 seen = [(x, y) for x in range(max(0, p.x - 4), min(W, p.x + 5))
                         for y in range(max(0, p.y - 4), min(H, p.y + 5))]
