@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>小史 · 一个会自己长出历史的世界</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="world.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="site-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">史</span>
+        <div>
+          <h1>小史</h1>
+          <p>一个会自己长出历史的世界</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button id="help-button" type="button" title="查看如何观察世界和使用神之手">怎么玩</button>
+        <button id="new-button" type="button" title="选一个编号，开辟新的世界">新世界</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <section class="map-card surface" aria-labelledby="map-heading">
+      <header class="map-header">
+        <div>
+          <h2 id="map-heading">世界地图</h2>
+          <p id="seed-label" class="muted">正在展开地图…</p>
+        </div>
+        <div class="world-date">
+          <span>世界历</span>
+          <strong id="year">第 0 年</strong>
+          <span id="month">1 月</span>
+        </div>
+      </header>
+      <div id="map-frame" class="map-frame">
+        <canvas id="map" width="960" height="640" tabindex="0" aria-label="世界地图" aria-describedby="map-help"></canvas>
+        <div id="tile-tooltip" class="tile-tooltip" hidden></div>
+      </div>
+      <div class="map-caption">
+        <div class="map-key" aria-label="地图图例">
+          <span><i class="terrain-key"></i>荒地 → 沃土</span>
+          <span><i class="weather-key dry-key"></i>少雨</span>
+          <span><i class="weather-key wet-key"></i>丰雨</span>
+        </div>
+        <span id="map-help">彩点是居民，点地图查看人物。<span class="keyboard-hint">也可用方向键移动，回车选中。</span></span>
+      </div>
+      <div class="time-bar">
+        <div class="time-controls">
+          <button id="play-button" class="primary play-button" type="button" title="让世界开始走动，或暂停观察" aria-pressed="false">
+            <span id="play-icon" aria-hidden="true">▶</span><span id="play-label">播放</span>
+          </button>
+          <label class="speed-label" for="speed">速度</label>
+          <select id="speed" title="每过一秒，世界走过多少年">
+            <option value="1">1 年／秒</option>
+            <option value="5">5 年／秒</option>
+            <option value="20">20 年／秒</option>
+          </select>
+        </div>
+        <div class="world-counts">
+          <span><strong id="population">—</strong> 位居民</span>
+          <span><strong id="settlement-count">—</strong> 处聚落</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="god-card surface" aria-labelledby="god-heading">
+      <header class="god-header">
+        <h2 id="god-heading">神之手</h2>
+        <div class="power" title="开局有 3 点神力，每过 25 年恢复 1 点，最多存 5 点">
+          <span id="power-dots" class="power-dots" aria-hidden="true"></span>
+          <span id="power-label">神力 3／5</span>
+        </div>
+      </header>
+      <div class="god-tools" id="god-tools" aria-label="选择干预">
+        <button type="button" data-tool="bless" aria-pressed="false" title="花 1 点神力，给点中的地方和周围添上粮食"><span aria-hidden="true">✦</span>赐粮</button>
+        <button type="button" data-tool="weather" aria-pressed="false" title="花 1 点神力，让点中的地区在今年丰雨或大旱"><span aria-hidden="true">☂</span>改天候</button>
+        <button type="button" data-tool="stranger" aria-pressed="false" title="花 1 点神力，让四位同姓的异乡人来到点中的地方"><span aria-hidden="true">↗</span>异乡人</button>
+        <button type="button" data-tool="reconcile" aria-pressed="false" title="花 1 点神力，托梦给两个姓氏，让他们化解恩怨"><span aria-hidden="true">☾</span>托梦</button>
+      </div>
+      <p class="muted" id="tool-hint">每次干预用 1 点神力，每过 25 年恢复 1 点。</p>
+    </section>
+
+    <aside class="journal surface" aria-label="世界档案">
+      <div class="journal-heading">
+        <h2>世界档案</h2>
+      </div>
+      <div class="tabs" role="tablist" aria-label="世界档案">
+        <button id="tab-archive" type="button" role="tab" data-tab="archive" aria-controls="panel-archive" aria-selected="true" title="按时间浏览这个世界发生过的事">编年史</button>
+        <button id="tab-person" type="button" role="tab" data-tab="person" aria-controls="panel-person" aria-selected="false" tabindex="-1" title="查看居民、家人和恩怨">人物</button>
+        <button id="tab-clans" type="button" role="tab" data-tab="clans" aria-controls="panel-clans" aria-selected="false" tabindex="-1" title="看看各姓人口及他们如何看待彼此">姓氏</button>
+        <button id="tab-challenges" type="button" role="tab" data-tab="challenges" aria-controls="panel-challenges" aria-selected="false" tabindex="-1" title="查看这个世界的四个可选目标">挑战</button>
+      </div>
+      <section id="panel-archive" class="tab-panel archive-panel" role="tabpanel" aria-labelledby="tab-archive" tabindex="0">
+        <div id="event-filters" class="event-filters" aria-label="筛选编年史"></div>
+        <button id="historian-button" class="historian-button" type="button" title="把最近一百年的档案交给任意 AI，请它写成一章史书">请史官写史</button>
+        <ol id="event-list" class="event-list" aria-label="历史事件，最新的在前"></ol>
+      </section>
+      <section id="panel-person" class="tab-panel" role="tabpanel" aria-labelledby="tab-person" tabindex="0" hidden></section>
+      <section id="panel-clans" class="tab-panel" role="tabpanel" aria-labelledby="tab-clans" tabindex="0" hidden></section>
+      <section id="panel-challenges" class="tab-panel" role="tabpanel" aria-labelledby="tab-challenges" tabindex="0" hidden></section>
+    </aside>
+  </main>
+
+  <dialog id="intro-dialog" class="intro-dialog" aria-labelledby="intro-title">
+    <div class="intro-art" aria-hidden="true"><span></span><span></span><span></span><i>史</i></div>
+    <div class="dialog-body">
+      <h2 id="intro-title">欢迎来到小史</h2>
+      <p class="dialog-lead">看着二十个人，把脚下的土地过成自己的历史。</p>
+      <ul class="intro-lines">
+        <li>按下播放，让人们寻找粮食、建立村落。</li>
+        <li>点地图上的彩点，看看一个人的家人和故事。</li>
+        <li>翻开编年史，回看这些年发生过的事。</li>
+        <li>你也能赐粮、改天候、引来旅人，或给两个姓氏托梦。</li>
+      </ul>
+      <button id="intro-close" class="primary" type="button" title="合上说明，回到世界地图" autofocus>走进小史</button>
+    </div>
+  </dialog>
+
+  <dialog id="world-dialog" aria-labelledby="world-title">
+    <form id="world-form" class="dialog-body">
+      <h2 id="world-title">开辟新世界</h2>
+      <p id="saved-summary" hidden></p>
+      <button id="continue-button" class="primary" type="button" title="从上次保存的年月继续" hidden>继续上次的世界</button>
+      <label for="seed">世界编号</label>
+      <p class="muted">同一个整数会长出相同的开局。新世界会替换这台设备的存档。</p>
+      <div class="field-row">
+        <input id="seed" inputmode="numeric" autocomplete="off" maxlength="17" required title="输入一个整数，作为新世界的编号" aria-describedby="seed-error">
+        <button id="random-seed" type="button" title="随机填入一个世界编号">随机编号</button>
+      </div>
+      <p id="seed-error" class="field-error" role="alert" hidden>请输入一个有效的整数。</p>
+      <div class="dialog-actions">
+        <button id="world-cancel" type="button" title="回到当前世界">返回</button>
+        <button id="world-create" class="primary" type="submit" title="使用上面的编号创建新世界">创建新世界</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="god-dialog" aria-labelledby="god-dialog-title">
+    <form id="god-form" class="dialog-body">
+      <h2 id="god-dialog-title"></h2>
+      <p class="muted" id="god-dialog-hint"></p>
+      <div id="weather-fields">
+        <label for="weather-kind">今年的雨水</label>
+        <select id="weather-kind" title="选择这一地区接下来今年的雨水">
+          <option value="rain">丰雨</option>
+          <option value="drought">大旱</option>
+        </select>
+      </div>
+      <div id="clan-fields" hidden>
+        <label for="clan-a">第一个姓氏</label>
+        <select id="clan-a" title="选择第一个收到梦的姓氏"></select>
+        <label for="clan-b">第二个姓氏</label>
+        <select id="clan-b" title="选择另一个收到梦的姓氏"></select>
+      </div>
+      <div class="dialog-actions">
+        <button id="god-cancel" type="button" title="返回地图，神力不会减少">返回</button>
+        <button class="primary" type="submit" title="花 1 点神力，确认这次干预">确认干预</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="historian-dialog" aria-labelledby="historian-title">
+    <div class="dialog-body">
+      <h2 id="historian-title">请史官写史</h2>
+      <p class="muted">复制下面这段话，粘贴到任意 AI 聊天里（豆包、Kimi、Claude……），它就会把这段历史写成一章史书。</p>
+      <textarea id="historian-text" readonly rows="10" aria-label="交给 AI 史官的档案"></textarea>
+      <div class="dialog-actions">
+        <button id="historian-close" type="button">返回</button>
+        <button id="historian-copy" class="primary" type="button">复制</button>
+      </div>
+    </div>
+  </dialog>
+  <div id="toasts" class="toasts" role="status" aria-live="polite"></div>
+  <noscript><p class="fatal-error">请在浏览器里开启 JavaScript，再打开小史。</p></noscript>
+</body>
+</html>
